@@ -2,7 +2,9 @@
 
 K. Hübner · [ORCID](https://orcid.org/0009-0001-6425-9527)
 
-[Read the paper](Paper/Polynomial-smoothing.pdf) · [TeX source](Paper/main.tex) · [Lean sources and theorem map](Lean/README.md)
+[Hexagon record](https://hexagonmath.org/2612.06031) · [Read the paper](Paper/Polynomial-smoothing.pdf) · [TeX source](Paper/main.tex) · [Lean sources and theorem map](Lean/README.md)
+
+Section 3.3 of [Critical intervals from field moments of the Ising model](https://hexagonmath.org/2612.06063v1) connects the multigrid optimizer to a polynomial bound for magnetization. The [Lean proof of the connection](https://github.com/huebner21/ising-field-intervals/tree/d6be57c8d570f378dc601b4398b5e2a2fa5e4071/Bridge) is in the companion repository.
 
 Theorem 1 solves the scalar optimization in [Lottes, Conjecture 3.5](https://arxiv.org/pdf/2202.08830#page=13) under the strict contractivity condition of his Lemma 3.2. The minimum is $\tan^2(\pi/(4k+2))$. The paper gives two proofs and uses the identity between the norm of the full symmetric V-cycle and the squared energy norm of its half-cycle.
 
