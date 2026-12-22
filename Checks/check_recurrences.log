@@ -1,0 +1,5 @@
+Exact dilation, matrix square and impulse checks passed through degree 64.
+Scalar equality passed for two norm profiles at k = 1..64, 128, 256.
+Checked 2464 weights against the Fourier recurrence at orders 1..29.
+Order 28 largest observed absolute difference = 1.13961012E-47
+Order 29 largest observed absolute difference = 1.09315324E-49

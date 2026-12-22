@@ -1,0 +1,514 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\ifdefined\pdfinterwordspaceon\pdfinterwordspaceon\fi
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newpxtext,newpxmath,microtype}
+\usepackage{xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{182F43}
+\definecolor{deep}{HTML}{006660}
+\usepackage[colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,pdfauthor={K. Hübner},pdftitle={An exact extremal polynomial for the multigrid V-cycle bound of Lottes}]{hyperref}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{deep}}{\thesubsection}{.65em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}An extremal polynomial for the multigrid V-cycle}
+\fancyhead[R]{\small\color{deep}K. H\"ubner}
+\fancyfoot[C]{\thepage}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\atanh}{\operatorname{arctanh}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hexcite}[1]{\href{https://hexagonmath.org/#1}{Hexagon:#1}}
+\newcommand{\doiref}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\allowdisplaybreaks
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\LARGE\color{ink}\bfseries An exact extremal polynomial for the\\[3pt]multigrid V-cycle bound of Lottes\par}
+\vspace{10pt}
+\noindent{\large\bfseries K. H\"ubner}\quad
+{\small\href{mailto:k.a.huebner@web.de}{k.a.huebner@web.de}
+\quad\textbar\quad
+\href{https://orcid.org/0009-0001-6425-9527}{ORCID 0009-0001-6425-9527}}\par
+\vspace{10pt}
+\begin{abstract}
+Lottes conjectured a contraction bound for symmetric multigrid V-cycles with optimized polynomial smoothing. We prove it for every degree by solving the underlying scalar problem. Among real polynomials of degree at most $k\ge1$ with $p(0)=1$ and $|p(x)|<1$ on $(0,1]$, the least possible supremum of $xp(x)^2/(1-p(x)^2)$ is $\tan^2(\pi/(4k+2))$. A shifted and scaled fourth-kind Chebyshev polynomial attains this value uniquely. We give proofs by interpolation and by the Riesz separation lemma. For each degree the increment weights in Lottes's implementation increase strictly with the step and lie between $1$ and $\pi/2$. Both constants are sharp. An alternating expansion gives one-sided error bounds uniform in the degree for computing these weights. We also give a three-term iteration with contractive intermediate polynomials and a sharp perturbation bound over the allowed matrices.
+\end{abstract}
+
+\section{The scalar problem}
+
+The multilevel bound in Lottes~\cite[Lemma~3.2]{Lottes} involves the scalar
+objective
+\[
+  \gamma(p)=\sup_{0<x\le1}\frac{xp(x)^2}{1-p(x)^2}.
+\]
+The supremum can be infinite even for a contractive polynomial, as
+$p(x)=1-x^2$ shows. On each smoothing level, $A$ and $B$ are symmetric positive definite, $\rho(BA)\le1$,
+and the smoother propagates errors by $p(BA)$. We retain the strict
+contractivity condition of Lemma~3.2 when interpreting the minimization
+in Conjecture~3.5. All numbering for Lottes refers to the third arXiv
+version. Without the restriction the displayed quotient in that conjecture
+would admit $p(x)=1+ax$ for $a>0$, with supremum $-1/(2a)$.
+The scalar quantity controls an upper bound on the V-cycle
+contraction factor. Actual convergence also depends on the hierarchy.
+
+Lottes~\cite[Sections~3.2 and 4]{Lottes} computed optimizers numerically,
+conjectured the large-degree expansion and the all-degree V-cycle bound,
+and described the evaluation by weighted fourth-kind increments.
+Phillips and Fischer~\cite[preprint, Section~8.1]{Phillips} tabulated these weights.
+D'Ambra et al.~\cite{DAmbra} study the quotient for a restricted family
+of scaled first-kind Chebyshev polynomials. The ordinary smoothing objective $\max xp(x)^2$ gives a different
+fourth-kind smoother~\cite[Section~2]{Lottes}. For the weighted minimax
+problem in \cite[preprint, Lemma~3.2]{Jimenez}, the leftmost alternation
+point is $\delta_*=-\cos(\pi/(2k+1))$ and the polynomial is normalized
+at $-1$. The same point occurs here. With the parameters below,
+$t=2(w^2+sx)-1$ places the normalization $p(0)=1$ at $t=\delta_*$ itself. The weighted bound is already saturated there.
+The first proof uses tangency at this endpoint to establish uniqueness.
+
+\begin{thm}\label{main}
+Let $k\ge1$ be an integer. Put $m=2k+1$, $\theta=\pi/(2m)$,
+$w=\sin\theta$ and $s=1-w^2$. Among real polynomials of degree at most
+$k$ with $p(0)=1$ and $|p(x)|<1$ for $0<x\le1$,
+\[
+ \min\gamma(p)=\frac{w^2}{s}=\tan^2\theta .
+\]
+There is a unique minimizer. It is
+\[
+ p_*(x)=w W_k(1-2w^2-2sx),\qquad
+ W_j(\cos 2r)=\frac{\sin((2j+1)r)}{\sin r}.
+\]
+The quotient defining $W_j$ is extended by continuity.
+\end{thm}
+
+\begin{proof}[First proof by interpolation]
+The recurrence $W_{j+1}(t)=2tW_j(t)-W_{j-1}(t)$, with
+$W_0=1$, $W_1(t)=1+2t$, shows that $W_j$ is a polynomial of degree $j$.
+For $x\in[0,1]$ set $r=\arcsin\sqrt{w^2+sx}$. Then
+$r\in[\theta,\pi/2]$, and
+\[
+ p_*(0)=1,\qquad
+ (w^2+sx)p_*(x)^2=w^2\sin^2(mr)\le w^2.
+\]
+This gives strict contractivity for $x>0$ and
+$\gamma(p_*)\le w^2/s$. Equality holds at $x=1$.
+
+Suppose $\gamma(p)\le w^2/s$ for another admissible polynomial.
+Then $(w^2+sx)p(x)^2\le w^2$ for $0\le x\le1$.
+At the $k+1$ ordered points
+\[
+  x_i=\frac{\sin^2((2i+1)\theta)-w^2}{s},
+ \qquad 0=x_0<x_1<\cdots<x_k=1,
+\]
+the polynomial $p_*$ attains equality with sign $(-1)^i$.
+The polynomial $d(x)=(p(x)-p_*(x))/x$ has degree at most $k-1$.
+For $i\ge1$ we have $(-1)^i d(x_i)\le0$.
+Write $g(x)=w/\sqrt{w^2+sx}$. Since $p\le g$ with $p(0)=g(0)$,
+the right derivative satisfies $p'(0)\le g'(0)$. Also
+$p_*'(0)=g'(0)=-s/(2w^2)$ because $\cos(m\theta)=0$.
+Hence $d(0)\le0$.
+By Lagrange interpolation,
+\[
+ 0=[x^k]d(x)=\sum_{i=0}^k
+     \frac{d(x_i)}{\prod_{j\ne i}(x_i-x_j)} .
+\]
+The denominators have signs $(-1)^{k-i}$. All terms have the same
+weak sign, hence all vanish. Thus $p=p_*$. This proves optimality and
+uniqueness.
+\end{proof}
+
+\begin{proof}[Second proof by separation of a zero and a maximum]
+We use the lemma of M.~Riesz reproduced by Erd\H{o}s and Tur\'an
+\cite[p.~166]{ET}. If a nonzero real trigonometric polynomial of
+degree at most $m$ has a zero, its distance on the circle from any
+point of maximum modulus to any zero is at least $\pi/(2m)$.
+In the equality case the polynomial is a shifted cosine of frequency
+$m$ times a constant, as in the proof of \cite[preprint, Lemma~2.1]{GKP}.
+Indeed, equality forces degree $m$ and the $2m$ equally spaced zeros
+in that lemma determine the trigonometric polynomial up to scale,
+by multiplication by $\e^{imt}$ and ordinary polynomial interpolation.
+
+For an admissible $p$ with $\gamma(p)\le w^2/s$, put
+\[
+ A(t)=\frac{\sin t}{w}\,
+       p\!\left(\frac{\sin^2t-w^2}{s}\right).
+\]
+Its degree is at most $m=2k+1$. It vanishes on $\pi\Z$ and satisfies
+$A(\theta)=1$. When $|\sin t|\ge w$, the argument of $p$ belongs to
+$[0,1]$ and $(w^2+sx)p(x)^2\le w^2$ gives $|A(t)|\le1$. If the global
+maximum of $|A|$ exceeded one, every maximizer would lie at distance
+strictly less than $\theta$ from $\pi\Z$, contrary to the lemma.
+Thus $\theta$ is a maximizer at the sharp distance from zero. It follows
+that $A(t)=\cos(m(t-\theta))=\sin(mt)$.
+On $\theta\le t\le\pi/2$ this gives
+$p(x)=w W_k(1-2w^2-2sx)$ for all $0\le x\le1$. Conversely, the
+sine formula gives $p(0)=1$ and
+$(w^2+sx)p(x)^2\le w^2$ with equality at $x=1$.
+This proves strict contractivity for $x>0$ and the exact optimum.
+\end{proof}
+
+\begin{cor}
+Under the hypotheses of Lottes~\cite[Lemma~3.2]{Lottes}, let $E$ be the
+coarse-to-fine half V-cycle error propagator and $E^\dagger$ its
+energy adjoint. For the symmetric V-cycle $E_V=EE^\dagger$, using the
+optimizer on each level gives
+\[
+ \|E_V\|_A=\|E\|_A^2\le
+ \max_\ell\frac{C_\ell}{C_\ell+\cot^2(\pi/(4k_\ell+2))}.
+\]
+The maximum is over noncoarsest levels with smoothing degrees
+$k_\ell\ge1$. The coarsest solve is exact. For Galerkin prolongation
+$P$, coarse matrix $A_c=P^\top A P$ and energy adjoint
+$P^\dagger=A_c^{-1}P^\top A$, the approximation property on level
+$\ell$ reads
+\[
+  \|(I-PP^\dagger)y\|_A^2\le C_\ell\la BAy,y\ra_A
+  \qquad\text{for all }y .
+\]
+This is \cite[(1)]{Lottes} with right-hand side $Ay$.
+The displayed cycle bound implies \cite[Conjecture~3.5, (18)]{Lottes}.
+\end{cor}
+\begin{proof}
+Substitute Theorem~\ref{main} into the cited lemma. For $0<t<\pi$,
+the partial fraction expansion of $\csc^2 t$~\cite[Eq.~4.22.4]{DLMF}
+gives
+\[
+ \csc^2t-t^{-2}=\sum_{j=1}^\infty
+ ((j\pi-t)^{-2}+(j\pi+t)^{-2})
+ >2\sum_{j=1}^\infty(j\pi)^{-2}=\tfrac13.
+\]
+Thus $\cot^2\theta>\theta^{-2}-2/3$, as required.
+The Taylor expansion also gives
+\[
+ \cot^2\theta=
+ \frac{4(2k+1)^2}{\pi^2}-\frac23+
+ \frac{\pi^2}{60(2k+1)^2}+O(k^{-4}),
+\]
+including the next term conjectured in \cite[Section~3.2]{Lottes}.
+\end{proof}
+
+\paragraph{Connection with reciprocal approximation.}
+In a companion manuscript~\cite[Section~3]{Companion} we study polynomial
+majorants of $w/(1-sx)$ on $[0,1]$. For $p$ as in Theorem~\ref{main},
+$P(x)=w(1-xp(1-x)^2)/(1-x)$ is a polynomial of degree at most $2k$,
+since $p(0)=1$. It satisfies $(1-x)P(x)\le w$. For $0<x<1$,
+$P(x)\ge w/(1-sx)$ is equivalent to $(w^2+su)p(u)^2\le w^2$ at $u=1-x$.
+By continuity the majorant condition on the whole interval is therefore
+equivalent to $\gamma(p)\le w^2/s$. Neither proof requires this connection.
+
+\section{Evaluation at a prescribed degree}
+
+Fix the final degree $k$ throughout. Let $t=1-2w^2-2sx$ and
+$b_j=\sin((2j+1)\theta)$. Define $p_j(x)=w W_j(t)/b_j$ for
+$0\le j\le k$. Then $p_0=1$, $p_k=p_*$ and
+\[
+ p_1=1-\frac{4sw}{b_1}x,\qquad
+ p_{j+1}=\frac{2b_j}{b_{j+1}}t p_j-\frac{b_{j-1}}{b_{j+1}}p_{j-1}
+ \quad(1\le j<k).
+\]
+Each $p_j$ equals one at the origin and is strictly contractive on
+$(0,1]$ for $1\le j\le k$. Indeed, let $\ell=2j+1$.
+For $\theta\le r\le\pi/(2\ell)$ the ratio $\sin(\ell r)/\sin r$
+is positive and strictly decreasing, by strict decrease of $z\cot z$
+on $(0,\pi)$. For larger $r$ its absolute value is bounded by
+$1/\sin r<1/\sin(\pi/(2\ell))$. These facts give the stated claim,
+including the case $\theta=\pi/(2\ell)$.
+
+Thus each such stage contracts the initial error in energy norm.
+This comparison is with the initial error, without a claim of monotone
+decay between stages. With the spectral scaling included in $B$, the
+iteration for $Au=f$ starts with
+$u_1=u_0+(4sw/b_1)B(f-Au_0)$ and continues with
+\[
+ u_{j+1}=u_j+\frac{b_{j-1}}{b_{j+1}}(u_j-u_{j-1})
+             +\frac{4s b_j}{b_{j+1}} B(f-Au_j).
+\]
+This follows using $2b_j(1-2w^2)=b_{j+1}+b_{j-1}$.
+The coefficients depend on the target degree through $\theta$.
+Thus the recurrence evaluates one optimizer through intermediate
+polynomials that need not be optimal at their own degrees.
+
+\begin{prop}\label{forcing}
+Suppose each computed $u_i$ receives an additive perturbation $d_i$ after
+its update, starting with $i=1$, and the perturbed iterates are used at
+subsequent steps. With the same $u_0$ and exact coefficients, the
+difference $e_k$ from the unperturbed result satisfies
+\[
+ \|e_k\|_A\le\sum_{i=1}^k (k-i+1)b_i\|d_i\|_A .
+\]
+This bound is attained for any prescribed perturbation norms if $BA$
+has eigenvalue one.
+\end{prop}
+\begin{proof}
+Put $T=(1-2w^2)I-2sBA$. Multiplying the difference equation by
+$b_{j+1}$ gives the second-kind Chebyshev recursion for $b_j e_j$
+with forcing $b_{j+1}d_{j+1}$, starting at $0,b_1d_1$. Thus
+\[
+ e_k=\sum_{i=1}^k b_i U_{k-i}(T)d_i ,
+\]
+where $U_j(\cos r)=\sin((j+1)r)/\sin r$ and $b_k=1$.
+This is the internal stability formula of Verwer, Hundsdorfer and
+Sommeijer~\cite[(3.8)--(3.10)]{VHS} with reciprocal stage normalization,
+as also used in \cite[Appendix B, (B.14)--(B.15)]{Verwer}.
+In the energy inner product $T$ is self-adjoint with
+spectrum in $[-1,1]$. The bound follows from $|U_j|\le j+1$ there.
+If $BA v=v$ for an energy unit vector $v$, take
+$d_i=(-1)^{k-i}\|d_i\|_A v$ and use $U_j(-1)=(-1)^j(j+1)$.
+\end{proof}
+For $\max_i\|d_i\|_A\le1$, the worst amplification over the allowed
+matrices is therefore $S_k=\sum_{i=1}^k(k-i+1)b_i$. Concavity of sine
+gives $b_i\ge(2i+1)/(2k+1)\ge i/k$, so
+\[
+  (k+1)(k+2)/6\le S_k\le k(k+1)/2.
+\]
+A fixed matrix can have smaller growth. For $BA=I/2$, $T=-w^2I$ and
+$|U_j(-w^2)|\le(1-w^4)^{-1/2}\le4/\sqrt{15}$, giving a linear upper
+bound. Estimating local floating-point errors is a separate question.
+
+\section{Sharp bounds for the increment weights}\label{sec:weights}
+To obtain the weights for the implementation in \cite[Section~4]{Lottes},
+we re-expand the optimizer in ordinary fourth-kind increments. Write
+\[
+ R_j(x)=\frac{W_j(1-2x)}{2j+1},\qquad
+ p_*\left(\frac{1-\cos t}{2}\right)
+   =q_0+2\sum_{i=1}^{k}q_i\cos(it).
+\]
+Then
+\[
+ p_*=1-\sum_{j=1}^k\beta_j(R_{j-1}-R_j),\qquad
+ \beta_j=(2j+1)q_j+2\sum_{i=j+1}^k q_i .
+\]
+To see this, expand $p_*=\sum_{i=0}^k a_iR_i$.
+The Dirichlet kernel identity gives
+$q_j=\sum_{i=j}^k a_i/(2i+1)$ and normalization gives
+$\sum_i a_i=1$. Summing $a_i=(2i+1)(q_i-q_{i+1})$ from $j$ through
+$k$ gives the formula, with $q_{k+1}=0$.
+
+These coordinates have a classical interpretation. Let
+$Z_i=\mathcal R_{2k}^{2i}(\cos\theta)$ for the radial Zernike polynomials
+normalized at one, and put $Z_{k+1}=0$. Since $W_k(2z^2-1)=U_{2k}(z)$,
+\[
+ p_*\left(\frac{1-\cos t}{2}\right)
+   =w U_{2k}\bigl(\cos\theta\cos(t/2)\bigr),\qquad
+ q_i=w Z_i,\qquad a_i=w(2i+1)(Z_i-Z_{i+1}).
+\]
+Here the Fourier coefficient and the scaling difference are the
+classical formulas of Janssen and Dirksen~\cite{JD1,JD2}, also given in \cite[(15), (17)]{Janssen}.
+The fixed-degree recurrence of Chong, Raveendran and Mukundan
+\cite[Section~4]{Chong} computes all $Z_i$ in $O(k)$ real operations
+given $\cos\theta$. One backward sum then gives all the weights.
+The expansion below provides a different calculation with a signed
+truncation bound uniform in $k$.
+
+Lottes~\cite[Section~4, p.~15]{Lottes} reports weights in $[1,1.6)$
+for degrees up to several hundred. The following gives strict monotonicity
+within each row and sharp constants independent of the degree.
+
+\begin{thm}\label{weights}
+For the optimal degree-$k$ polynomial the weights satisfy
+\[
+ 1<\beta_1<\cdots<\beta_k=(2k+1)w s^k<\pi/2 .
+\]
+As $k\to\infty$, the first weight tends to $1$ and the last to $\pi/2$.
+\end{thm}
+\begin{proof}
+On the polynomials of degree at most $k$ use the basis $W_0,\dots,W_k$.
+The operator $D=(1+t)\,\dd/\dd t$ has matrix $M$ given by
+\[
+ D W_j=j W_j+\sum_{i<j}(2i+1)W_i .
+\]
+Indeed, for $G=(1+z)/(1-2tz+z^2)=\sum_{j\ge0}W_j(t)z^j$,
+differentiation gives $DG=zG_z+z(2zG_z+G)/(1-z)$.
+In particular $M$ has nonnegative entries and, entry by entry,
+\[
+ M^2\le k(k+1)M .
+\]
+On the diagonal this follows from $j^2\le k(k+1)j$.
+For $i<j$ the ratio $(M^2)_{ij}/M_{ij}$ equals
+$i+j+\sum_{i<r<j}(2r+1)=j(j+1)-i(i+1)-1$.
+
+Write $h=-\log s$. Since $\theta\le\pi/6$,
+\[
+ h k(k+1)\le k(k+1)\tan^2\theta
+ \le \tfrac43 k(k+1)\theta^2 <\pi^2/12<1.
+\]
+Multiplication by nonnegative matrices gives
+$M^{r+1}\le k(k+1)M^r$ for $r\ge1$.
+Consequently for $i<k$ the series for $(\e^{-hM})_{ik}$ starts with
+$-hM_{ik}$ and alternates with decreasing absolute terms. In particular
+$-h M_{ik}\le(\e^{-hM})_{ik}<0$.
+
+On monomials in $1+t$ the exponential of $-hD$ acts by dilation,
+so $\e^{-hD}W_k(t)=W_k(st-w^2)$. Substituting $t=1-2x$ gives
+$a_i=w(2i+1)(\e^{-hM})_{ik}$. Thus $a_i<0$ for $i<k$ and
+$a_k=w(2k+1)s^k$. Since $\beta_j=\sum_{i=j}^k a_i$ and
+$\beta_0=1$, the strict inequalities follow from $(2k+1)w<\pi/2$.
+Finally $0<\beta_1-1=-a_0\le wh$, $kh\to0$, and
+$(2k+1)\sin\theta\to\pi/2$, proving both limits.
+\end{proof}
+
+In fact the largest weight increases strictly with the target degree.
+For real $m\ge3$ let $\theta=\pi/(2m)$ and
+$f(m)=m\sin\theta\,(\cos\theta)^{m-1}$, so that $f(2k+1)=\beta_k$.
+Then
+\[
+ \frac{f'(m)}{f(m)}
+ =\frac{1-\theta\cot\theta}{m}+\log\cos\theta+
+ (1-1/m)\theta\tan\theta>0 .
+\]
+Indeed convexity gives $-\log\cos\theta=\int_0^\theta\tan t\,\dd t
+\le\theta\tan\theta/2$.
+
+\begin{cor}\label{allweights}
+With $v_0$ the coordinate vector at index $k$, form
+\[
+ v_{r+1}=-\frac{h}{r+1} M v_r,\qquad
+ \beta_j^{(R)}=1-w\sum_{i=0}^{j-1}(2i+1)\sum_{r=1}^R(v_r)_i .
+\]
+For every $R\ge0$ and $1\le j\le k$,
+\[
+ 0\le(-1)^R(\beta_j-\beta_j^{(R)})<\frac{1}{(R+1)!}.
+\]
+Given $w,h$, all $k$ approximations require $O(k(R+1))$ arithmetic
+operations and $O(k)$ storage.
+\end{cor}
+\begin{proof}
+Use $\beta_j=1-\sum_{i<j}a_i$. The omitted series for each $i<j$
+has alternating terms of decreasing magnitude and the same first
+omitted sign. With $H=hk(k+1)<1$, the error is bounded by
+\[
+ \frac{wh H^R}{(R+1)!}\sum_{i<j}(2i+1)^2
+ \le\frac{H^R}{(R+1)!}\,wh\,\frac{k(4k^2-1)}{3}.
+\]
+The last factor is less than $\pi^3/36<1$ by $w\le\theta$ and
+$h\le4\theta^2/3$. A backward pass with running sums computes
+$(Mv)_i=i v_i+(2i+1)\sum_{\ell>i}v_\ell$ at every index. Accumulate
+the vectors as they are generated and use one forward pass for the
+weights. For example, $R=18$ suffices for absolute error
+below $8.23\cdot10^{-18}$, independently of $k$. The estimate concerns
+truncation in exact arithmetic.
+\end{proof}
+
+\section{Verification and scope}
+
+\paragraph{Lean formalization.}
+The accompanying project in Lean~4.29.0 with mathlib v4.29.0 formalizes both proofs of
+Theorem~\ref{main} and the other numbered results. It expresses an
+upper bound on $\gamma$ by pointwise inequalities, allowing an unbounded
+quotient. For Corollary~2 it derives the recursive estimate in
+finite-dimensional real energy spaces, assuming self-adjointness,
+spectral normalization and positivity, isometric prolongation, the
+approximation inequality and an exact coarsest solve. An application
+must verify these hypotheses for its hierarchy. For
+Corollary~\ref{allweights} the proof uses exact real arithmetic with
+$w,h$ supplied, counts operations in a stated model and bounds the
+lengths of the lists in the sweeps. It does not certify floating-point
+roundoff, software memory use, the Zernike comparison or the experiments.
+The project includes a theorem index, a dependency audit and a kernel
+replay script.
+
+\paragraph{Exact and numerical checks.}
+The accompanying script \texttt{check\_lottes.py} verifies the identity
+underlying the second proof in integer arithmetic through degree $64$.
+With $v=\sin^2t$, expanding the imaginary part of
+$(\cos t+\mathrm i\sin t)^{2k+1}$ leads to
+\[
+ W_k(1-2v)=\sum_{j=0}^k(-v)^j\binom{2k+1}{2j+1}(1-v)^{k-j}.
+\]
+The script compares the right side with the three-term recurrence at
+the $k+1$ integers $0,\ldots,k$. Both sides have degree at most $k$,
+so this checks a polynomial identity for each tested degree.
+
+The second script \texttt{check\_recurrences.py} tests the dilation
+matrix and the second-kind propagation identity in exact integer arithmetic.
+It tests the scalar equality case of Proposition~\ref{forcing} and
+compares Corollary~\ref{allweights} against Fourier reconstruction
+for $k=1,\ldots,64,128,256$. At 96 decimal digits of working precision
+all 2,464 weights satisfy the sign and error tests for $R=1,\ldots,29$
+with a numerical allowance of $10^{-70}$.
+The first two rows provide elementary controls. For $k=1$ the sole
+weight is $9/8$, and for $k=2$ the optimal loss is $\tan^2(\pi/10)$.
+
+The first script compares the weight reconstruction at 96 decimal digits of working precision
+against the 136 tabulated weights in PETSc v3.26.1~\cite{PETSc},
+for $k=1,\ldots,16$. The largest observed absolute difference was
+below $1.16\cdot10^{-14}$. This check reads the table and tests the
+scalar polynomials. It runs no multigrid problems and establishes no
+performance claim.
+
+The script \texttt{check\_zernike.py} checks the Fourier identification
+and the descending radial recurrence coefficient by coefficient in
+$\cos^2\theta$, treated as an indeterminate, through degree $k=64$.
+
+\paragraph{Contributions and AI disclosure.}
+K. H\"ubner directed the project. OpenAI Codex was used extensively to develop arguments, search for prior work, draft and revise the text, implement Lean proofs and run internal checks. This manuscript is primarily AI-generated. Internal checks do not constitute independent peer review.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{3pt plus 0.25pt}\setlength{\parsep}{0pt}
+\bibitem{Lottes} J.~Lottes, \emph{Optimal polynomial smoothers for multigrid
+V-cycles}, Numer. Linear Algebra Appl. \textbf{30} (2023), e2518.
+\href{https://doi.org/10.1002/nla.2518}{Journal}.
+Numbering follows \arx{2202.08830v3}.
+\bibitem{Phillips} M.~Phillips and P.~Fischer,
+\emph{Optimal polynomial smoothers and one-sided V-cycles for Poisson problems},
+\doiref{10.1002/nla.70030}{Numer. Linear Algebra Appl. \textbf{32} (2025), e70030}.
+Preprint \arx{2210.03179}.
+\bibitem{DAmbra} P.~D'Ambra, F.~Durastante, S.~Filippone, S.~Massei
+and S.~Thomas, \emph{Optimal polynomial smoothers for parallel AMG},
+\href{https://doi.org/10.1007/s11075-025-02117-6}{Numer. Algorithms \textbf{100} (2025), 1783--1812}.
+\href{https://arxiv.org/abs/2407.09848}{arXiv:2407.09848}.
+\bibitem{Jimenez} P.~Jim\'enez Recio and M.~A.~Schweitzer,
+\emph{Chebyshev smoothing with adaptive block-FSAI preconditioners
+for the multilevel solution of higher-order problems with the partition of unity method},
+\doiref{10.1002/nla.70086}{Numer. Linear Algebra Appl. \textbf{33} (2026), e70086}.
+Preprint \arx{2509.06744}.
+\bibitem{ET} P.~Erd\H{o}s and P.~Tur\'an,
+\emph{On the uniformly-dense distribution of certain sequences of points},
+\href{https://www.renyi.hu/~p_erdos/1940-08.pdf}{Ann. of Math. (2) \textbf{41} (1940), 162--173}.
+\bibitem{GKP} A.~Glazyrin, R.~Karasev and A.~Polyanskii,
+\emph{Covering by planks and avoiding zeros of polynomials},
+\doiref{10.1093/imrn/rnac259}{Int. Math. Res. Not. \textbf{2023} (13), 11684--11700}.
+Preprint \arx{2112.05382v5}.
+\bibitem{DLMF} NIST Digital Library of Mathematical Functions,
+\href{https://dlmf.nist.gov/4.22.E4}{Eq.~4.22.4}.
+\bibitem{PETSc} PETSc v3.26.1,
+\href{https://github.com/petsc/petsc/blob/v3.26.1/src/ksp/ksp/impls/cheby/betas.c}{optimized fourth-kind coefficient table}
+and
+\href{https://github.com/petsc/petsc/blob/v3.26.1/src/ksp/ksp/impls/cheby/cheby.c}{smoother implementation}.
+\bibitem{VHS} J.~G. Verwer, W.~H. Hundsdorfer and B.~P. Sommeijer,
+\emph{Convergence properties of the Runge--Kutta--Chebyshev method},
+\href{https://ir.cwi.nl/pub/1652/1652D.pdf}{Numer. Math. \textbf{57} (1990), 157--178}.
+\bibitem{Verwer} J.~G. Verwer, \emph{Explicit Runge--Kutta methods for
+parabolic partial differential equations}, \href{https://ir.cwi.nl/pub/4896/04896D.pdf#page=26}{CWI Report NM-R9602} (1996).
+\bibitem{JD1} A.~J.~E.~M. Janssen and P. Dirksen,
+\emph{Concise formula for the Zernike coefficients of scaled pupils},
+\doiref{10.1117/1.2345672}{J. Microlith. Microfab. Microsyst. \textbf{5} (2006), 030501}.
+\bibitem{JD2} A.~J.~E.~M. Janssen and P. Dirksen,
+\emph{Computing Zernike polynomials of arbitrary degree using the discrete Fourier transform},
+\doiref{10.2971/jeos.2007.07012}{J. Eur. Opt. Soc. Rapid Publ. \textbf{2} (2007), 07012}.
+\bibitem{Janssen} A.~J.~E.~M. Janssen,
+\emph{A generalization of the Zernike circle polynomials for forward and inverse problems in diffraction theory},
+\arx{1110.2369} (2011).
+\bibitem{Chong} C.-W. Chong, P. Raveendran and R. Mukundan,
+\emph{A comparative analysis of algorithms for fast computation of Zernike moments},
+\doiref{10.1016/S0031-3203(02)00091-2}{Pattern Recognition \textbf{36} (2003), 731--742}.
+\bibitem{Companion} K.~H\"ubner, \emph{Critical intervals from field moments of the Ising model}, companion manuscript (2026).
+\end{thebibliography}
+\end{document}

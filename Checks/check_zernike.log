@@ -1,0 +1,3 @@
+Radial normalization and Fourier identity passed at k = 1..64.
+Fourier coefficients checked in the power basis: 93664
+Descending recurrence coefficient checks: 93600

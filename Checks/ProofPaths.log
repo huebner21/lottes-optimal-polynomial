@@ -1,0 +1,7 @@
+Shared: Lottes.optimizer_max
+Shared: Lottes.optimizer_admissible
+Interpolation only: Lottes.optimizer_unique
+Interpolation only: Lottes.derivative_at_zero_le
+Separation only: Lottes.Riesz.from_separation
+Separation only: Lottes.Riesz.A_rigid
+Both compiled proof paths passed.
